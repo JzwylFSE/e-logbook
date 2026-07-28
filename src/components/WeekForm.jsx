@@ -4,6 +4,7 @@ import { useState } from "react"
 import { supabase } from "../../utils/supabase/client"
 import { useRouter } from "next/navigation"
 import { startOfWeek, addDays, format } from "date-fns"
+import { CheckCircle2, AlertTriangle } from "lucide-react"
 
 export default function WeekForm({ userId, onSuccess }) {
   const router = useRouter()
@@ -63,44 +64,61 @@ export default function WeekForm({ userId, onSuccess }) {
   }
 
   return (
-    <div className="bg-white p-4 rounded-lg shadow mb-6">
-      <h2 className="text-xl font-semibold mb-4">Add New Week</h2>
-      {error && <div className="text-red-500 mb-4">{error}</div>}
+    <div className="ed-card p-8 mb-8">
+      <div className="border-b border-slate-200 pb-5 mb-6">
+        <h2 className="text-xl font-bold text-slate-900">Add New Academic Week</h2>
+        <p className="text-sm text-slate-500 mt-1">Define a new weekly period for logging your activities.</p>
+      </div>
       
-      <form onSubmit={handleSubmit} className="space-y-4">
+      {error && (
+        <div className="mb-6 p-4 bg-rose-50 border border-rose-200 rounded-lg flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
+          <div className="text-rose-700 text-sm font-medium">{error}</div>
+        </div>
+      )}
+      
+      <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label className="block mb-1">Week Number</label>
+          <label htmlFor="weekNumber" className="block text-sm font-semibold text-slate-700 mb-2">Week Number</label>
           <input
+            id="weekNumber"
             type="number"
             value={weekNumber}
             onChange={(e) => setWeekNumber(e.target.value)}
-            className="w-full p-2 border rounded"
+            className="ed-input w-full"
+            placeholder="e.g., 1"
             required
             min="1"
           />
         </div>
         
         <div>
-          <label className="block mb-1">Start Date (Monday)</label>
+          <label htmlFor="startDate" className="block text-sm font-semibold text-slate-700 mb-2">Start Date (Monday)</label>
           <input
+            id="startDate"
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="w-full p-2 border rounded"
+            className="ed-input w-full"
             required
           />
-          <p className="text-sm text-gray-500 mt-1">
-            Select Monday to automatically calculate the full week (Monday-Sunday)
+          <p className="text-xs text-slate-500 mt-2 flex items-start gap-1.5 font-medium">
+            <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+            <span>Select a Monday. The system will automatically calculate the full week ending on Sunday.</span>
           </p>
         </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className={`px-4 py-2 rounded text-white ${isSubmitting ? "bg-gray-400" : "bg-blue-500 hover:bg-blue-600"}`}
-        >
-          {isSubmitting ? "Creating..." : "Create Week"}
-        </button>
+        <div className="pt-4 border-t border-slate-200">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className={`w-full sm:w-auto ed-btn-primary ${
+              isSubmitting ? "" : "cursor-pointer"
+            }`}
+          >
+            {isSubmitting ? "Creating Week..." : "Create Week"}
+          </button>
+        </div>
       </form>
     </div>
   )

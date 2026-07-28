@@ -99,7 +99,7 @@ export default function SignaturePadRaw({ onSave, label }) {
         {/* MAIN EDITABLE CANVAS: change className to style visually */}
         <canvas
           ref={canvasRef}
-          className="w-full h-48 rounded-md bg-white" 
+          className="w-full h-32 md:h-48 rounded-md bg-white" 
           style={{ touchAction: 'none', display: 'block' }}
         />
       </div>

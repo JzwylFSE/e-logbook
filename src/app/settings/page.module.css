@@ -1,0 +1,41 @@
+:global(*) {
+  transition: background-color 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+:global(.high-contrast) {
+  --contrast-multiplier: 1.5;
+}
+
+/* Accent color CSS variables — intended to be used like:
+   color: rgb(var(--accent-primary));
+   background-color: rgb(var(--accent-hover));
+*/
+:global(.theme-accent-blue) {
+  --accent-primary: 59, 130, 246;
+  --accent-hover: 37, 99, 235;
+}
+:global(.theme-accent-green) {
+  --accent-primary: 34, 197, 94;
+  --accent-hover: 22, 163, 74;
+}
+:global(.theme-accent-purple) {
+  --accent-primary: 147, 51, 234;
+  --accent-hover: 126, 34, 206;
+}
+:global(.theme-accent-orange) {
+  --accent-primary: 249, 115, 22;
+  --accent-hover: 234, 88, 12;
+}
+:global(.theme-accent-pink) {
+  --accent-primary: 236, 72, 153;
+  --accent-hover: 219, 39, 119;
+}
+
+/* Optional helper utilities */
+:global(.accent-text) {
+  color: rgb(var(--accent-primary));
+}
+:global(.accent-bg) {
+  background-color: rgb(var(--accent-primary));
+}

@@ -1,120 +1,99 @@
 "use client";
 
-import { format } from "date-fns";
-import { ReactSketchCanvas } from "react-sketch-canvas";
-import { useEffect, useRef, useState } from "react";
-import { supabase } from "../../utils/supabase/client";
-import DeleteConfirmation from "@/components/DeleteConfirmation";
+import { Trash2, Calendar, LayoutTemplate } from "lucide-react";
 
-export default function WorkdoneDiagramList({
-  diagrams,
-  activities,
-  weeks,
-  onDiagramDeleted,
-}) {
-  const canvasRefs = useRef({});
-  const [deleteTarget, setDeleteTarget] = useState(null);
-
-  // Load existing diagrams into their canvases
-  useEffect(() => {
-    diagrams.forEach((diagram) => {
-      const canvas = canvasRefs.current[diagram.id];
-      if (canvas) {
-        const drawingData =
-          typeof diagram.drawing_data === "string"
-            ? JSON.parse(diagram.drawing_data)
-            : diagram.drawing_data || [];
-        canvas.loadPaths(drawingData);
-      }
-    });
-  }, [diagrams]);
-
-  // Delete a diagram from Supabase and memory
-  const handleDelete = async (id) => {
-    const { error } = await supabase.from("drawings").delete().eq("id", id);
-    if (!error) {
-      // Remove from parent state
-      if (onDiagramDeleted) {
-        onDiagramDeleted(id);
-      }
-      // Clean up canvas reference to free memory
-      delete canvasRefs.current[id];
-    }
-    setDeleteTarget(null);
-  };
-
-  if (!diagrams.length) {
+export default function WorkdoneDiagramList({ diagrams, onDelete }) {
+  if (!diagrams || diagrams.length === 0) {
     return (
-      <div className="bg-gray-100 p-4 rounded-lg text-center">
-        No diagrams yet
+      <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl p-12 text-center">
+        <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
+          <LayoutTemplate className="w-8 h-8 text-slate-400" />
+        </div>
+        <h3 className="text-lg font-bold text-slate-900 mb-2">No Diagrams Yet</h3>
+        <p className="text-slate-500 mb-6 max-w-md mx-auto">
+          You haven't created any work diagrams. Use the form above to draw and save your first diagram.
+        </p>
       </div>
     );
   }
 
+  const renderCanvasPaths = (paths) => {
+    if (!paths || !Array.isArray(paths)) return null;
+
+    return (
+      <svg
+        viewBox="0 0 100 100"
+        preserveAspectRatio="xMidYMid meet"
+        className="w-full h-full object-contain"
+      >
+        {paths.map((path, i) => (
+          <path
+            key={i}
+            d={`M ${path.paths
+              .map((p) => `${(p.x / 1000) * 100} ${(p.y / 400) * 100}`)
+              .join(" L ")}`}
+            stroke={path.strokeColor}
+            strokeWidth={path.strokeWidth / 5}
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ))}
+      </svg>
+    );
+  };
+
   return (
-    <div className="mt-8 space-y-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
       {diagrams.map((diagram) => (
-        <div key={diagram.id} className="bg-white shadow rounded-lg p-4">
-          <div className="flex justify-between">
-            <div>
-              <h2 className="text-lg font-bold">
-                {diagram.title || "Untitled Diagram"}
-              </h2>
-              <p className="text-sm text-gray-500">
-                Week{" "}
-                {weeks.find((w) => w.id === diagram.week_id)?.week_number ||
-                  "—"}{" "}
-                •{" "}
-                {activities.find((a) => a.id === diagram.activity_id)
-                  ?.nature_of_activity || "—"}
+        <div
+          key={diagram.id}
+          className="ed-card overflow-hidden flex flex-col group"
+        >
+          {/* Header */}
+          <div className="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+            <div className="flex-1 min-w-0 pr-4">
+              <h3 className="font-bold text-slate-900 truncate">{diagram.title}</h3>
+              <p className="text-xs text-slate-500 mt-1 font-medium">
+                Week {diagram.weeks?.week_number} • {new Date(diagram.created_at).toLocaleDateString('en-GB')}
               </p>
             </div>
-            <span className="text-xs text-gray-400">
-              {format(new Date(diagram.created_at), "MMM dd, yyyy")}
-            </span>
-          </div>
-
-          {/* Read-only canvas */}
-          <div
-            className="mt-4 border rounded-lg overflow-hidden w-full"
-            style={{ maxWidth: "100%" }}
-          >
-            <ReactSketchCanvas
-              ref={(el) => (canvasRefs.current[diagram.id] = el)}
-              width="100%"
-              height="300px"
-              strokeWidth={4}
-              strokeColor="black"
-              withViewBox
-              readOnly
-              style={{
-                backgroundColor: "white",
-                pointerEvents: "none",
-                width: "100%",
-                maxWidth: "100%",
-                display: "block",
-              }}
-            />
-          </div>
-
-          {/* Actions */}
-          <div className="mt-2 flex justify-end gap-2">
             <button
-              className="px-3 py-1 text-red-500 hover:text-red-700"
-              onClick={() => setDeleteTarget(diagram.id)}
+              onClick={() => onDelete(diagram.id)}
+              className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors flex-shrink-0 cursor-pointer"
+              title="Delete Diagram"
             >
-              Delete
+              <Trash2 className="w-4 h-4" />
             </button>
           </div>
+            
+          {/* Optional Activity Link */}
+          {diagram.activity && (
+            <div className="px-4 py-3 bg-white border-b border-slate-100 flex items-start gap-2 text-sm text-slate-600">
+              <Calendar className="w-4 h-4 mt-0.5 flex-shrink-0 text-indigo-500" />
+              <span className="truncate">
+                {diagram.activity.nature_of_activity}
+              </span>
+            </div>
+          )}
+
+          {/* Canvas Preview Area */}
+          <div className="p-4 bg-white flex-1 min-h-[200px] flex items-center justify-center border-b border-slate-100">
+            <div className="w-full h-full max-h-[250px]">
+              {renderCanvasPaths(diagram.drawing_data)}
+            </div>
+          </div>
+
+          {/* Footer / Description */}
+          {diagram.description && (
+            <div className="p-4 bg-white">
+              <p className="text-sm text-slate-600 line-clamp-3">
+                {diagram.description}
+              </p>
+            </div>
+          )}
         </div>
       ))}
-
-      {/* Delete Confirmation Modal */}
-      <DeleteConfirmation
-        isOpen={!!deleteTarget}
-        onConfirm={() => handleDelete(deleteTarget)}
-        onCancel={() => setDeleteTarget(null)}
-      />
     </div>
   );
 }

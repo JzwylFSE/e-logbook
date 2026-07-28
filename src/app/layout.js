@@ -1,15 +1,15 @@
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Image from "next/image";
+import React from "react";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import Sidebar from "../components/Sidebar";
+import { createClientForServer } from "../../utils/supabase/server";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-plus-jakarta",
 });
 
 export const metadata = {
@@ -17,23 +17,56 @@ export const metadata = {
   description: "An E-logbook application to record my IT activities",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const supabase = createClientForServer();
+
+  // server-side fetch of user & profile so sidebar persists and has data
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  let profile = null;
+  let avatarUrl = "";
+
+  if (user) {
+    const { data: p, error } = await supabase
+      .from("profiles")
+      .select("avatar_url, full_name, email")
+      .eq("id", user.id)
+      .single();
+
+    if (!error && p) {
+      profile = p;
+      if (p.avatar_url) {
+        try {
+          const { data } = await supabase.storage
+            .from("avatars")
+            .createSignedUrl(p.avatar_url, 60 * 60);
+          avatarUrl = data?.signedUrl || "";
+        } catch (err) {
+          console.error("createSignedUrl error in layout:", err);
+          avatarUrl = "";
+        }
+      }
+    }
+  }
+
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {/* <header className="flex items-center p-4">
-          <Image
-            src="/e-logbook logo.png"
-            alt="E-Logbook Logo"
-            width={48}
-            height={48}
-            priority
+      <body className={`${plusJakartaSans.variable} font-[family-name:var(--font-plus-jakarta)] bg-slate-50 text-slate-900 min-h-screen antialiased`}>
+        <SpeedInsights />
+        <div className="flex min-h-screen">
+          {/* Sidebar (client component) receives server-side data */}
+          <Sidebar
+            avatarUrl={avatarUrl}
+            fullName={profile?.full_name}
+            email={profile?.email || user?.email}
           />
-          <span className="ml-2 font-bold text-xl">E-Logbook</span>
-        </header> */}
-        {children}
+
+          {/* Main content area */}
+          {/* add top padding on small screens to account for fixed mobile topbar */}
+          <main className="flex-1 p-6 pt-16 lg:pt-6">{children}</main>
+        </div>
       </body>
     </html>
   );

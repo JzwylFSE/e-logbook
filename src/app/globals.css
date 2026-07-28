@@ -1,5 +1,101 @@
 @import "tailwindcss";
 
+/* ═══════════════════════════════════════════════════
+   E-Logbook Design System — EdTech Standard
+   Palette: Indigo Primary + Emerald Success + Slate Neutrals
+   Style: Clean, Academic, Solid
+   ═══════════════════════════════════════════════════ */
+
+/* Design tokens as CSS custom properties */
+:root {
+  --color-primary: #4F46E5;       /* Indigo 600 */
+  --color-primary-hover: #4338CA; /* Indigo 700 */
+  --color-success: #10B981;       /* Emerald 500 */
+  --color-warning: #F59E0B;       /* Amber 500 */
+  --color-danger: #F43F5E;        /* Rose 500 */
+  --color-background: #F8FAFC;    /* Slate 50 */
+  --color-surface: #FFFFFF;       /* White */
+  --color-text-main: #0F172A;     /* Slate 900 */
+  --color-text-muted: #475569;    /* Slate 600 */
+  --color-border: #E2E8F0;        /* Slate 200 */
+}
+
+/* ── Standard EdTech Components ───────────────────────── */
+
+/* Clean, solid card for content grouping */
+.ed-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem; /* rounded-xl */
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm */
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ed-card:hover {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
+  border-color: #CBD5E1; /* Slate 300 */
+}
+
+/* Accessible, clean inputs */
+.ed-input {
+  background-color: var(--color-surface);
+  border: 1px solid #CBD5E1; /* Slate 300 */
+  border-radius: 0.5rem; /* rounded-lg */
+  padding: 0.625rem 0.875rem;
+  color: var(--color-text-main);
+  transition: all 0.2s ease;
+}
+
+.ed-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2); /* ring-indigo-500/20 */
+}
+
+/* Standardized Primary Button */
+.ed-btn-primary {
+  background-color: var(--color-primary);
+  color: white;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.ed-btn-primary:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+.ed-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ed-btn-primary:disabled {
+  background-color: #94A3B8; /* Slate 400 */
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* ── Focus ring (accessible, design-consistent) ───── */
+.focus-ring {
+  outline: none;
+}
+.focus-ring:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+/* ── Smooth transitions for interactive elements ──── */
+.transition-smooth {
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Existing styles (preserved) ──────────────────── */
 .modal-overlay {
   transition: opacity 0.3s ease;
 }
@@ -7,10 +103,21 @@
   transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
-/* Add to your globals.css */
 .responsive-canvas {
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
   display: block;
+}
+
+/* ── Reduced motion preference ────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -4,12 +4,13 @@ import { useState, useEffect } from "react";
 import { supabase } from "../../utils/supabase/client";
 import { useRouter } from "next/navigation";
 import SignaturePadRaw from "./SignaturePadRaw";
+import { Calendar, ListOrdered, FileText, CheckCircle2, PenTool, FileSignature } from "lucide-react";
 
 export default function ActivityForm({
   initialData = null,
   weeks = [],
   userId,
-  isEditMode = false,
+  isEditMode = false, 
 }) {
   const router = useRouter();
   const [formData, setFormData] = useState({
@@ -167,101 +168,122 @@ export default function ActivityForm({
   };
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-md mb-6">
-      <h2 className="text-xl font-semibold mb-4">
-        {isEditMode ? "Edit Activity" : "Add New Activity"}
-      </h2>
-
-      <form onSubmit={handleSubmit}>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">Week</label>
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="group">
+            <label htmlFor="week_id" className="flex items-center gap-2 text-sm font-bold text-slate-700 mb-2 group-focus-within:text-indigo-600 transition-colors">
+              <ListOrdered className="w-4 h-4 text-indigo-500" />
+              Academic Week
+            </label>
             {weeks?.length > 0 ? (
-              <select
-                name="week_id"
-                value={formData.week_id}
-                onChange={handleChange}
-                className="w-full p-2 border rounded"
-                required
-              >
-                {weeks.map((week) => (
-                  <option key={week.id} value={week.id}>
-                    Week {week.week_number} (
-                    {new Date(week.start_date).toLocaleDateString("en-GB")})
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  id="week_id"
+                  name="week_id"
+                  value={formData.week_id}
+                  onChange={handleChange}
+                  className="ed-input w-full bg-slate-50 hover:bg-slate-100 focus:bg-white transition-all cursor-pointer appearance-none"
+                  required
+                >
+                  {weeks.map((week) => (
+                    <option key={week.id} value={week.id}>
+                      Week {week.week_number} (
+                      {new Date(week.start_date).toLocaleDateString("en-GB")})
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+              </div>
             ) : (
-              <div className="text-red-500 text-sm">
+              <div className="text-rose-600 text-sm mt-2 font-medium bg-rose-50 p-3 rounded-lg border border-rose-100 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4" />
                 No weeks available. Please create a week first.
               </div>
             )}
           </div>
 
-          <div>
-            <label className="block text-sm font-medium mb-1">Date</label>
+          <div className="group">
+            <label htmlFor="activity_date" className="flex items-center gap-2 text-sm font-bold text-slate-700 mb-2 group-focus-within:text-indigo-600 transition-colors">
+              <Calendar className="w-4 h-4 text-indigo-500" />
+              Date of Activity
+            </label>
             <input
+              id="activity_date"
               type="date"
               name="activity_date"
               value={formData.activity_date}
               onChange={handleChange}
-              className="w-full p-2 border rounded"
+              className="ed-input w-full bg-slate-50 hover:bg-slate-100 focus:bg-white transition-all cursor-pointer"
               required
             />
           </div>
         </div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">
-            Activity Type
+        <div className="group">
+          <label htmlFor="nature_of_activity" className="flex items-center gap-2 text-sm font-bold text-slate-700 mb-2 group-focus-within:text-indigo-600 transition-colors">
+            <PenTool className="w-4 h-4 text-indigo-500" />
+            Nature of Activity
           </label>
           <input
+            id="nature_of_activity"
             type="text"
             name="nature_of_activity"
             value={formData.nature_of_activity}
             onChange={handleChange}
-            placeholder="e.g., Software Development, Testing"
-            className="w-full p-2 border rounded"
+            placeholder="e.g., Database Design, UI Implementation"
+            className="ed-input w-full bg-slate-50 hover:bg-slate-100 focus:bg-white transition-all placeholder:text-slate-400"
             required
           />
         </div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">Description</label>
+        <div className="group">
+          <label htmlFor="description" className="flex items-center gap-2 text-sm font-bold text-slate-700 mb-2 group-focus-within:text-indigo-600 transition-colors">
+            <FileText className="w-4 h-4 text-indigo-500" />
+            Detailed Description
+          </label>
           <textarea
+            id="description"
             name="description"
             value={formData.description}
             onChange={handleChange}
-            rows={3}
-            className="w-full p-2 border rounded"
-            placeholder="Detailed description of the activity"
+            rows={4}
+            className="ed-input w-full bg-slate-50 hover:bg-slate-100 focus:bg-white transition-all placeholder:text-slate-400 resize-y"
+            placeholder="Describe the tasks completed, challenges faced, and outcomes."
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          <SignaturePadRaw
-            key={signaturePadKey + "-student"}
-            label="Student Signature"
-            onSave={(sig) => handleSignatureSave("student_signature", sig)}
-            initialValue={
-              formData.student_signature?.startsWith?.("data:image")
-                ? formData.student_signature
-                : null
-            }
-          />
-          <SignaturePadRaw
-            key={signaturePadKey + "-supervisor"}
-            label="Supervisor Signature"
-            onSave={(sig) => handleSignatureSave("supervisor_signature", sig)}
-            initialValue={
-              formData.supervisor_signature?.startsWith?.("data:image")
-                ? formData.supervisor_signature
-                : null
-            }
-          />
+        <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 mt-8">
+          <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 mb-5 uppercase tracking-wider">
+            <FileSignature className="w-4 h-4 text-slate-500" />
+            Required Signatures
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <SignaturePadRaw
+              key={signaturePadKey + "-student"}
+              label="Student Signature"
+              onSave={(sig) => handleSignatureSave("student_signature", sig)}
+              initialValue={
+                formData.student_signature?.startsWith?.("data:image")
+                  ? formData.student_signature
+                  : null
+              }
+            />
+            <SignaturePadRaw
+              key={signaturePadKey + "-supervisor"}
+              label="Supervisor Signature"
+              onSave={(sig) => handleSignatureSave("supervisor_signature", sig)}
+              initialValue={
+                formData.supervisor_signature?.startsWith?.("data:image")
+                  ? formData.supervisor_signature
+                  : null
+              }
+            />
+          </div>
         </div>
 
-        <div className="flex justify-end gap-4 pt-6">
+        <div className="flex justify-end gap-3 pt-6 border-t border-slate-200 mt-8">
           <button
             type="button"
             onClick={() => {
@@ -275,7 +297,7 @@ export default function ActivityForm({
               });
               router.push("/daily_activities");
             }}
-            className="px-4 py-2 border rounded hover:bg-gray-100"
+            className="px-5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-bold text-sm transition-all shadow-sm hover:shadow cursor-pointer"
             disabled={isSubmitting}
           >
             Cancel
@@ -283,20 +305,24 @@ export default function ActivityForm({
           <button
             type="submit"
             disabled={isSubmitting}
-            className={`px-4 py-2 rounded text-white ${
-              isSubmitting ? "bg-gray-400" : "bg-blue-500 hover:bg-blue-600"
+            className={`ed-btn-primary shadow-md hover:shadow-lg transform active:scale-95 transition-all flex items-center gap-2 ${
+              isSubmitting ? "opacity-70 cursor-wait" : "cursor-pointer"
             }`}
           >
+            {isSubmitting ? (
+              <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            ) : (
+              <CheckCircle2 className="w-4 h-4" />
+            )}
             {isSubmitting
               ? isEditMode
                 ? "Saving..."
-                : "Adding..."
+                : "Logging..."
               : isEditMode
               ? "Save Changes"
-              : "Add Activity"}
+              : "Log Activity"}
           </button>
         </div>
       </form>
-    </div>
   );
 }
