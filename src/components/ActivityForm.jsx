@@ -18,6 +18,7 @@ export default function ActivityForm({
     nature_of_activity: initialData?.nature_of_activity || "",
     description: initialData?.description || "",
     week_id: initialData?.week_id || weeks[0]?.id || "",
+    hours_logged: initialData?.hours_logged || 8,
     student_signature: initialData?.student_signature || "",
     supervisor_signature: initialData?.supervisor_signature || "",
   });
@@ -107,6 +108,7 @@ export default function ActivityForm({
         nature_of_activity: formData.nature_of_activity,
         description: formData.description,
         week_id: formData.week_id,
+        hours_logged: parseInt(formData.hours_logged) || 0,
         student_signature: studentSignaturePath, // Now storing file path instead of base64
         supervisor_signature: supervisorSignaturePath, // Now storing file path instead of base64
       };
@@ -140,6 +142,7 @@ export default function ActivityForm({
         nature_of_activity: "",
         description: "",
         week_id: weeks[0]?.id || "",
+        hours_logged: 8,
         student_signature: "",
         supervisor_signature: "",
       });
@@ -221,21 +224,41 @@ export default function ActivityForm({
           </div>
         </div>
 
-        <div className="group">
-          <label htmlFor="nature_of_activity" className="flex items-center gap-2 text-sm font-bold text-slate-700 mb-2 group-focus-within:text-indigo-600 transition-colors">
-            <PenTool className="w-4 h-4 text-indigo-500" />
-            Nature of Activity
-          </label>
-          <input
-            id="nature_of_activity"
-            type="text"
-            name="nature_of_activity"
-            value={formData.nature_of_activity}
-            onChange={handleChange}
-            placeholder="e.g., Database Design, UI Implementation"
-            className="ed-input w-full bg-slate-50 hover:bg-slate-100 focus:bg-white transition-all placeholder:text-slate-400"
-            required
-          />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="group">
+            <label htmlFor="nature_of_activity" className="flex items-center gap-2 text-sm font-bold text-slate-700 mb-2 group-focus-within:text-indigo-600 transition-colors">
+              <PenTool className="w-4 h-4 text-indigo-500" />
+              Nature of Activity
+            </label>
+            <input
+              id="nature_of_activity"
+              type="text"
+              name="nature_of_activity"
+              value={formData.nature_of_activity}
+              onChange={handleChange}
+              placeholder="e.g., Database Design, UI Implementation"
+              className="ed-input w-full bg-slate-50 hover:bg-slate-100 focus:bg-white transition-all placeholder:text-slate-400"
+              required
+            />
+          </div>
+
+          <div className="group">
+            <label htmlFor="hours_logged" className="flex items-center gap-2 text-sm font-bold text-slate-700 mb-2 group-focus-within:text-indigo-600 transition-colors">
+              <span className="text-indigo-500 font-bold">⏱</span>
+              Hours Logged
+            </label>
+            <input
+              id="hours_logged"
+              type="number"
+              name="hours_logged"
+              value={formData.hours_logged}
+              onChange={handleChange}
+              min="1"
+              max="24"
+              className="ed-input w-full bg-slate-50 hover:bg-slate-100 focus:bg-white transition-all"
+              required
+            />
+          </div>
         </div>
 
         <div className="group">
@@ -292,6 +315,7 @@ export default function ActivityForm({
                 nature_of_activity: "",
                 description: "",
                 week_id: weeks[0]?.id || "",
+                hours_logged: 8,
                 student_signature: "",
                 supervisor_signature: "",
               });

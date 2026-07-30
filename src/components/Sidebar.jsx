@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { supabase } from "../../utils/supabase/client";
 import {
   Calendar,
   FileText,
@@ -19,12 +20,22 @@ import {
   BookOpen
 } from "lucide-react";
 
-export default function Sidebar({ avatarUrl, fullName, email, onLogout }) {
+export default function Sidebar({ avatarUrl, fullName, email, weeklyStats, onLogout }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
 
-  const handleLogout = () => {
-    if (typeof onLogout === "function") return onLogout();
+  const handleLogout = async () => {
+    if (typeof onLogout === "function") {
+      onLogout();
+    }
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error("Logout error:", error);
+    } else {
+      router.push("/auth");
+      router.refresh();
+    }
   };
 
   const navItems = [
@@ -60,16 +71,6 @@ export default function Sidebar({ avatarUrl, fullName, email, onLogout }) {
         </Link>
 
         <div className="flex items-center gap-3">
-          {!open && (
-            <div className="flex items-center gap-1">
-              <button
-                aria-label="Quick actions"
-                className="p-2 rounded-lg text-slate-500 hover:bg-slate-50 transition-colors duration-200 cursor-pointer"
-              >
-                <Zap className="w-5 h-5" />
-              </button>
-            </div>
-          )}
           <button
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
@@ -132,14 +133,14 @@ export default function Sidebar({ avatarUrl, fullName, email, onLogout }) {
                 <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Weekly Progress</h4>
                 <div className="flex items-center gap-2 text-sm text-slate-700 font-medium">
                   <TrendingUp className="w-4 h-4 text-indigo-600" />
-                  <span>12 hours logged</span>
+                  <span>{weeklyStats?.hoursLogged || 0} hours logged</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-slate-700 font-medium">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>8 tasks completed</span>
+                  <span>{weeklyStats?.tasksCompleted || 0} tasks completed</span>
                 </div>
                 <div className="w-full bg-slate-200 rounded-full h-1.5 mt-2">
-                  <div className="bg-indigo-600 h-1.5 rounded-full" style={{ width: '65%' }}></div>
+                  <div className="bg-indigo-600 h-1.5 rounded-full" style={{ width: `${Math.min(((weeklyStats?.hoursLogged || 0) / 40) * 100, 100)}%` }}></div>
                 </div>
               </div>
             </div>
@@ -209,14 +210,14 @@ export default function Sidebar({ avatarUrl, fullName, email, onLogout }) {
             <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Weekly Progress</h4>
             <div className="flex items-center gap-2 text-sm text-slate-700 font-medium">
               <TrendingUp className="w-4 h-4 text-indigo-600" />
-              <span>12 hours logged</span>
+              <span>{weeklyStats?.hoursLogged || 0} hours logged</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-700 font-medium">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>8 tasks completed</span>
+              <span>{weeklyStats?.tasksCompleted || 0} tasks completed</span>
             </div>
             <div className="w-full bg-slate-200 rounded-full h-1.5 mt-2">
-              <div className="bg-indigo-600 h-1.5 rounded-full" style={{ width: '65%' }}></div>
+              <div className="bg-indigo-600 h-1.5 rounded-full" style={{ width: `${Math.min(((weeklyStats?.hoursLogged || 0) / 40) * 100, 100)}%` }}></div>
             </div>
           </div>
         </div>

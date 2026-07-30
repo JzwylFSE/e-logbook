@@ -27,6 +27,7 @@ export default async function RootLayout({ children }) {
 
   let profile = null;
   let avatarUrl = "";
+  let weeklyStats = { hoursLogged: 0, tasksCompleted: 0 };
 
   if (user) {
     const { data: p, error } = await supabase
@@ -49,6 +50,27 @@ export default async function RootLayout({ children }) {
         }
       }
     }
+
+    // Fetch weekly stats
+    const { data: currentWeek } = await supabase
+      .from("weeks")
+      .select("id")
+      .eq("user_id", user.id)
+      .order("start_date", { ascending: false })
+      .limit(1)
+      .single();
+
+    if (currentWeek) {
+      const { data: weekActivities } = await supabase
+        .from("daily_activities")
+        .select("hours_logged")
+        .eq("week_id", currentWeek.id);
+        
+      if (weekActivities) {
+        weeklyStats.tasksCompleted = weekActivities.length;
+        weeklyStats.hoursLogged = weekActivities.reduce((sum, act) => sum + (Number(act.hours_logged) || 0), 0);
+      }
+    }
   }
 
   return (
@@ -57,11 +79,14 @@ export default async function RootLayout({ children }) {
         <SpeedInsights />
         <div className="flex min-h-screen">
           {/* Sidebar (client component) receives server-side data */}
-          <Sidebar
-            avatarUrl={avatarUrl}
-            fullName={profile?.full_name}
-            email={profile?.email || user?.email}
-          />
+          {user && (
+            <Sidebar
+              avatarUrl={avatarUrl}
+              fullName={profile?.full_name}
+              email={profile?.email || user?.email}
+              weeklyStats={weeklyStats}
+            />
+          )}
 
           {/* Main content area */}
           {/* add top padding on small screens to account for fixed mobile topbar */}
